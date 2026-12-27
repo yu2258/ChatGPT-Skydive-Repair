@@ -1,0 +1,59 @@
+﻿ChatGPT / Skydive 一键检测修复 V1.0
+===================================
+
+【使用】
+1. 解压 ZIP 全部文件到同一个文件夹，不要直接在压缩包内运行。
+2. 双击 Start-Repair.bat。启动器先用 Windows PowerShell 原生解析器检查语法，
+   若语法有误，直接退出而不修改系统。
+3. 输入 1 开始检测并自动修复；Windows 弹出管理员权限请求时确认。
+4. 修复后建议先保存其他工作，再重启电脑。可在菜单输入 6，输入 RESTART 确认。
+5. 正常启动 ChatGPT（不要特意以管理员身份启动），再测试 Skydive。
+如果只想诊断，选 2；只查安装位置选 3。
+
+【检测范围】
+* 正在运行的 ChatGPT / Codex / Skydive 进程路径、OpenAI.Codex 或 ChatGPT
+  应用包安装位置与传统安装记录（区分主程序、应用包和用户组件）。
+* 判断返回路径是否以 C:\ 开头，不主动移动应用。
+* 自动判断当前权限，并在修复/恢复时请求管理员权限。
+* EnableLUA（0->1）
+* EnableSecureUIAPaths（0->1）
+* ConsentPromptBehaviorAdmin（仅 0->5，保留其他有效的提示设定）
+* PromptOnSecureDesktop（0->1）
+* EnableUIADesktopToggle（1->0）
+* FilterAdministratorToken 与当前执行账户 SID（仅报告，不自动修改）。
+  未设置的值、数据类型或取值异常情况均报告，不擅自覆盖。
+* 域加入或状态未知时要求确认设备管理权限；MDM 等组织管理未必可检测。
+
+【备份与日志】
+修复前，把所有待修改的注册表 DWORD 原值和修复目标值记录到 JSON，
+并重新读取核验；备份失败就不执行修复。仅备份本工具计划修改的策略，
+不是完整注册表导出。日志与备份位于：
+  %LOCALAPPDATA%\ChatGPT-Skydive-Repair\Logs
+  %LOCALAPPDATA%\ChatGPT-Skydive-Repair\Backups
+菜单 5 可打开目录。如果用不同的管理员账户提权，日志及备份可能保存到该
+管理员账户自己的 LocalAppData，修复和恢复时应使用同一管理员账户。
+日志可能包含电脑用户名和安装路径，分享前请注意隐私。
+
+【恢复】
+菜单 4，选择备份编号，查看逐项恢复预览。
+必须手动输入 RESTORE 才会写入原值。恢复可能降低安全性，
+只在确需排障回退时使用。恢复前会另存当前值，且不覆盖已发生其他变化
+的配置。工具只允许恢复本机修复备份中符合既定规则的注册表值。
+BeforeRestore 文件供人工审计，不在菜单直接进行二次恢复。
+
+【安全与限制】
+BAT 与提权子进程仅对当前 PowerShell 进程使用 ExecutionPolicy Bypass，
+不会更改系统或用户的永久执行策略。请从本对话下载并确认来源、
+在自己控制的文件夹解压后运行，不运行他人转发或改动过的版本。
+不会关闭安全防护、强制移动应用、卸载软件、访问网络或自动重启。
+UIAccess 需要受信任的路径、签名与应用清单等条件；C 盘并不能保证成功。
+本工具检查相关 UAC/UIAccess 策略，不直接更改实际 Skydive 令牌，
+不能保证修复所有 Skydive 错误。如仍报错，可将日志发来进一步定位。
+兼容目标：Windows 10/11 的 Windows PowerShell 5.1（需提权时有管理员权限）。
+当前制作环境不是 Windows，无法运行 PowerShell 原生解析器；制作时进行了
+静态检查，启动器会在用户电脑上实际执行语法检查。未做实际注册表写入
+或端到端实测。
+
+参考：Microsoft Learn
+https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration?tabs=reg
+https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-securityoverview
